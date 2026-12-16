@@ -1,0 +1,6 @@
+
+__pycache__/
+*.pyc
+.venv/
+venv/
+lost_found.db
