@@ -1,0 +1,57 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CampusCare - Lost & Found</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+   <h1>CampusCare - Lost & Found Management System</h1>
+
+    <nav>
+        <a href="#">Home</a>
+        <a href="#">Report Lost Item</a>
+        <a href="#">Report Found Item</a>
+        <a href="#">View Items</a>
+        <a href="#">Login</a>
+    </nav>
+
+    <section class="welcome">
+        <h2>Welcome to Our College Portal</h2>
+
+        <p>
+            Lost something on campus? Or found something that
+            belongs to another student?
+        </p>
+
+        <p>
+            Our platform helps students report, search and
+            recover their lost belongings safely.
+        </p>
+
+        <div class="options">
+            <div class="option-card">
+                <h3>Report Lost Item</h3>
+                <p>Tell us about something you have lost.</p>
+                <a href="{{ url_for('lost_item') }}">
+    <button>Report Lost</button>
+</a>
+            </div>
+
+            <div class="option-card">
+                <h3>Report Found Item</h3>
+                <p>Help someone recover their belongings.</p>
+                <a href="{{ url_for('found_item') }}">
+    <button>Report Found</button>
+</a>
+            </div>
+        </div>
+    </section>
+
+</body>
+</html>

@@ -1,0 +1,53 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Report Lost Item</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <h1>Report Lost Item</h1>
+
+    <section class="welcome">
+        <h2>Tell Us About Your Lost Item</h2>
+
+        <form method="POST">
+
+            <label>Item Name:</label><br>
+            <input type="text" name="item_name"
+                   placeholder="Enter item name" required><br><br>
+
+            <label>Item Category:</label><br>
+            <select name="category" required>
+                <option value="">Select Category</option>
+                <option value="ID Card">ID Card</option>
+                <option value="Books">Books</option>
+                <option value="Mobile Phone">Mobile Phone</option>
+                <option value="Wallet">Wallet</option>
+                <option value="Bag">Bag</option>
+                <option value="Other">Other</option>
+            </select><br><br>
+
+            <label>Last Seen Location:</label><br>
+            <input type="text" name="location"
+                   placeholder="Where did you lose it?" required><br><br>
+
+            <label>Date Lost:</label><br>
+            <input type="date" name="date" required><br><br>
+
+            <label>Description:</label><br>
+            <textarea name="description"
+                      placeholder="Describe your lost item"></textarea><br><br>
+
+            <button type="submit">Submit Lost Report</button>
+
+        </form>
+    </section>
+
+</body>
+</html>

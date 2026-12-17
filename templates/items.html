@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>View Items</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <h1>Lost and Found Items</h1>
+
+    <section class="welcome">
+        <h2>Reported Items</h2>
+
+        <h3>Lost Items</h3>
+
+        {% for item in lost_items %}
+            <div class="option-card">
+                <h3>{{ item[1] }}</h3>
+                <p>Category: {{ item[2] }}</p>
+                <p>Last Seen: {{ item[3] }}</p>
+                <p>Date Lost: {{ item[4] }}</p>
+                <p>Description: {{ item[5] }}</p>
+            </div>
+        {% else %}
+            <p>No lost items reported yet.</p>
+        {% endfor %}
+
+        <h3>Found Items</h3>
+
+        {% for item in found_items %}
+            <div class="option-card">
+                <h3>{{ item[1] }}</h3>
+                <p>Category: {{ item[2] }}</p>
+                <p>Found Location: {{ item[3] }}</p>
+                <p>Date Found: {{ item[4] }}</p>
+                <p>Description: {{ item[5] }}</p>
+            </div>
+        {% else %}
+            <p>No found items reported yet.</p>
+        {% endfor %}
+
+    </section>
+
+</body>
+</html>
