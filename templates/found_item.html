@@ -4,50 +4,506 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Report Found Item</title>
+    <title>Report Found Item | CampusCare</title>
 
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #eaf0ff, #f5f7ff);
+            font-family: Arial, sans-serif;
+        }
+
+        /* NAVBAR */
+        .cc-navbar {
+            background: #172554;
+            color: white;
+            min-height: 70px;
+            padding: 0 5%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            position: relative;
+            z-index: 100;
+        }
+
+        .cc-logo {
+            color: white;
+            text-decoration: none;
+            font-size: 23px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .cc-nav-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex: 1;
+            gap: 20px;
+        }
+
+        .cc-nav-links,
+        .cc-nav-account {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .cc-navbar a:not(.cc-logo) {
+            color: #e2e8f0;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            padding: 11px 13px;
+            border-radius: 8px;
+            transition: 0.2s;
+            white-space: nowrap;
+        }
+
+        .cc-navbar a:not(.cc-logo):hover,
+        .cc-navbar a.active {
+            background: #3157d5;
+            color: white;
+        }
+
+        .cc-menu-toggle {
+            display: none;
+            border: 1px solid #64748b;
+            background: transparent;
+            color: white;
+            border-radius: 8px;
+            padding: 7px 12px;
+            font-size: 23px;
+            cursor: pointer;
+        }
+
+        /* REPORT FORM */
+        .report-container {
+            max-width: 700px;
+            margin: 45px auto;
+            padding: 40px;
+            background: white;
+            border-radius: 22px;
+            box-shadow: 0 15px 45px rgba(30, 58, 138, 0.12);
+        }
+
+        .report-icon {
+            width: 65px;
+            height: 65px;
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #eaf0ff;
+            border-radius: 18px;
+            font-size: 32px;
+        }
+
+        .report-heading {
+            text-align: center;
+            color: #101b3c;
+            font-size: 29px;
+            margin: 10px 0;
+        }
+
+        .report-subtitle {
+            text-align: center;
+            color: #64748b;
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 30px;
+        }
+
+        .report-form label {
+            display: block;
+            color: #263451;
+            font-weight: 600;
+            font-size: 14px;
+            margin: 18px 0 8px;
+        }
+
+        .report-form input,
+        .report-form select,
+        .report-form textarea {
+            width: 100%;
+            padding: 14px 15px;
+            border: 1px solid #dbe2ef;
+            border-radius: 10px;
+            background: white;
+            font-size: 15px;
+            font-family: Arial, sans-serif;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        .report-form input:focus,
+        .report-form select:focus,
+        .report-form textarea:focus {
+            border-color: #3157d5;
+            box-shadow: 0 0 0 3px rgba(49, 87, 213, 0.12);
+        }
+
+        .report-form textarea {
+            min-height: 115px;
+            resize: vertical;
+        }
+
+        .report-form input[type="file"] {
+            padding: 12px;
+            background: #f8faff;
+            cursor: pointer;
+        }
+
+        .image-help {
+            color: #64748b;
+            font-size: 12px;
+            margin-top: 7px;
+        }
+
+        .image-preview {
+            display: none;
+            width: 100%;
+            max-height: 280px;
+            object-fit: contain;
+            margin-top: 15px;
+            border: 1px solid #dbe2ef;
+            border-radius: 12px;
+            background: #f8faff;
+        }
+
+        .image-error {
+            display: none;
+            color: #dc2626;
+            font-size: 13px;
+            margin-top: 8px;
+        }
+
+        .report-button {
+            width: 100%;
+            padding: 15px;
+            margin-top: 25px;
+            border: none;
+            border-radius: 10px;
+            background: #3157d5;
+            color: white;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .report-button:hover {
+            background: #2445b5;
+            transform: translateY(-2px);
+        }
+
+        .back-link {
+            text-align: center;
+            margin-top: 22px;
+        }
+
+        .back-link a {
+            color: #3157d5;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .form-note {
+            background: #f0f5ff;
+            color: #405477;
+            padding: 13px 15px;
+            border-radius: 10px;
+            font-size: 13px;
+            line-height: 1.6;
+            margin-top: 22px;
+        }
+
+        @media (max-width: 900px) {
+            .cc-navbar {
+                flex-wrap: wrap;
+                padding: 14px 5%;
+            }
+
+            .cc-menu-toggle {
+                display: block;
+            }
+
+            .cc-nav-content {
+                display: none;
+                flex-basis: 100%;
+                flex-direction: column;
+                align-items: stretch;
+                gap: 10px;
+                padding: 10px 0;
+            }
+
+            .cc-nav-content.show {
+                display: flex;
+            }
+
+            .cc-nav-links,
+            .cc-nav-account {
+                flex-direction: column;
+                align-items: stretch;
+                width: 100%;
+            }
+
+            .cc-navbar a:not(.cc-logo) {
+                display: block;
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .report-container {
+                margin: 25px 15px;
+                padding: 28px 20px;
+            }
+
+            .report-heading {
+                font-size: 25px;
+            }
+        }
+    </style>
 </head>
+
 <body>
 
-    <h1>Report Found Item</h1>
+    <!-- NAVBAR -->
+    <nav class="cc-navbar">
 
-    <section class="welcome">
-        <h2>Help Someone Find Their Belongings</h2>
+        <a href="{{ url_for('home') }}" class="cc-logo">
+            🎒 CampusCare
+        </a>
 
-        <form method="POST">
+        <button class="cc-menu-toggle" id="menuToggle"
+                type="button" aria-label="Toggle navigation"
+                aria-expanded="false">
+            ☰
+        </button>
 
-            <label>Item Name:</label><br>
-            <input type="text" name="item_name"
-                   placeholder="Enter item name" required><br><br>
+        <div class="cc-nav-content" id="navContent">
 
-            <label>Item Category:</label><br>
-            <select name="category" required>
-                <option value="">Select Category</option>
+            <div class="cc-nav-links">
+                <a href="{{ url_for('home') }}">Home</a>
+                <a href="{{ url_for('view_items') }}">Browse Items</a>
+                <a href="{{ url_for('lost_item') }}">Report Lost</a>
+                <a href="{{ url_for('found_item') }}" class="active">Report Found</a>
+            </div>
+
+            <div class="cc-nav-account">
+
+                {% if session.get('user_id') %}
+
+                    <a href="#">
+                        Hi, {{ session.get('user_name', 'User') }}
+                    </a>
+
+                    {% if session.get('user_role') == 'admin' %}
+                        <a href="{{ url_for('admin_dashboard') }}">
+                            Admin Dashboard
+                        </a>
+                    {% else %}
+                        <a href="{{ url_for('my_claims') }}">My Claims</a>
+
+                        <a href="{{ url_for('notifications') }}">
+                            Notifications
+                            {% if unread_notification_count > 0 %}
+                                <span style="background:#ef4444;color:white;
+                                padding:2px 7px;border-radius:20px;
+                                font-size:11px;">
+                                    {{ unread_notification_count }}
+                                </span>
+                            {% endif %}
+                        </a>
+                    {% endif %}
+
+                    <a href="{{ url_for('logout') }}">Logout</a>
+
+                {% else %}
+
+                    <a href="{{ url_for('login') }}">Login</a>
+                    <a href="{{ url_for('register') }}">Get Started</a>
+
+                {% endif %}
+
+            </div>
+        </div>
+    </nav>
+
+    <!-- REPORT FORM -->
+    <div class="report-container">
+
+        <div class="report-icon">🎁</div>
+
+        <h1 class="report-heading">Report a Found Item</h1>
+
+        <p class="report-subtitle">
+            Found something on campus? Report it here and help its
+            rightful owner recover their belongings.
+        </p>
+
+        <form
+            action="{{ url_for('found_item') }}"
+            method="POST"
+            enctype="multipart/form-data"
+            class="report-form"
+            id="foundItemForm"
+        >
+
+            <label for="item_name">Item Name</label>
+            <input type="text" id="item_name" name="item_name"
+                   placeholder="e.g. Black Backpack" required>
+
+            <label for="category">Item Category</label>
+            <select id="category" name="category" required>
+                <option value="">Select item category</option>
                 <option value="ID Card">ID Card</option>
                 <option value="Books">Books</option>
                 <option value="Mobile Phone">Mobile Phone</option>
                 <option value="Wallet">Wallet</option>
                 <option value="Bag">Bag</option>
                 <option value="Other">Other</option>
-            </select><br><br>
+            </select>
 
-            <label>Found Location:</label><br>
-            <input type="text" name="location"
-                   placeholder="Where did you find it?" required><br><br>
+            <label for="location">Found Location</label>
+            <input type="text" id="location" name="location"
+                   placeholder="e.g. College Canteen" required>
 
-            <label>Date Found:</label><br>
-            <input type="date" name="date" required><br><br>
+            <label for="date">Date Found</label>
+            <input type="date" id="date" name="date" required>
 
-            <label>Description:</label><br>
-            <textarea name="description"
-                      placeholder="Describe the found item"></textarea><br><br>
+            <label for="description">Item Description</label>
+            <textarea id="description" name="description"
+                placeholder="Describe the item's colour, appearance and other identifying details..."></textarea>
 
-            <button type="submit">Submit Found Report</button>
+            <label for="item_image">Upload Item Image (Optional)</label>
+
+            <input type="file" id="item_image" name="item_image"
+                   accept=".jpg,.jpeg,.png,.webp">
+
+            <p class="image-help">
+                Supported formats: JPG, JPEG, PNG, WEBP. Maximum size: 5 MB.
+            </p>
+
+            <p id="imageError" class="image-error"></p>
+
+            <img id="imagePreview" class="image-preview"
+                 alt="Selected item image preview">
+
+            <button type="submit" class="report-button">
+                Submit Found Item Report →
+            </button>
 
         </form>
-    </section>
+
+        <div class="form-note">
+            🤝 Thank you for taking a responsible step towards helping
+            someone recover their belongings.
+        </div>
+
+        <div class="back-link">
+            <a href="{{ url_for('home') }}">← Back to Home</a>
+        </div>
+
+    </div>
+
+    <script>
+        // Mobile navbar
+        const menuToggle = document.getElementById("menuToggle");
+        const navContent = document.getElementById("navContent");
+
+        menuToggle.addEventListener("click", function () {
+            navContent.classList.toggle("show");
+
+            const isOpen = navContent.classList.contains("show");
+
+            menuToggle.textContent = isOpen ? "✕" : "☰";
+            menuToggle.setAttribute("aria-expanded", isOpen);
+        });
+
+        // Image preview and validation
+        const imageInput = document.getElementById("item_image");
+        const imagePreview = document.getElementById("imagePreview");
+        const imageError = document.getElementById("imageError");
+        const foundItemForm = document.getElementById("foundItemForm");
+
+        const allowedTypes = [
+            "image/jpeg",
+            "image/png",
+            "image/webp"
+        ];
+
+        const maxSize = 5 * 1024 * 1024;
+
+        let imageURL = null;
+
+        function clearImagePreview() {
+            if (imageURL) {
+                URL.revokeObjectURL(imageURL);
+                imageURL = null;
+            }
+
+            imagePreview.removeAttribute("src");
+            imagePreview.style.display = "none";
+        }
+
+        function showImageError(message) {
+            imageError.textContent = message;
+            imageError.style.display = "block";
+        }
+
+        function clearImageError() {
+            imageError.textContent = "";
+            imageError.style.display = "none";
+        }
+
+        imageInput.addEventListener("change", function () {
+            clearImageError();
+            clearImagePreview();
+
+            const file = this.files[0];
+
+            if (!file) {
+                return;
+            }
+
+            if (!allowedTypes.includes(file.type)) {
+                showImageError(
+                    "Please select a JPG, JPEG, PNG or WEBP image."
+                );
+                this.value = "";
+                return;
+            }
+
+            if (file.size > maxSize) {
+                showImageError(
+                    "Image size must not exceed 5 MB."
+                );
+                this.value = "";
+                return;
+            }
+
+            imageURL = URL.createObjectURL(file);
+            imagePreview.src = imageURL;
+            imagePreview.style.display = "block";
+        });
+
+        foundItemForm.addEventListener("submit", function (event) {
+            if (imageError.style.display === "block") {
+                event.preventDefault();
+            }
+        });
+    </script>
 
 </body>
 </html>
