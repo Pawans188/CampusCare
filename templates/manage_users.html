@@ -1,0 +1,137 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Users | CampusCare</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            background: #f4f7fb;
+            font-family: Arial, sans-serif;
+        }
+
+        .header {
+            background: #173b70;
+            color: white;
+            padding: 22px 35px;
+        }
+
+        .container {
+            margin-top: 40px;
+        }
+
+        .user-card {
+            background: white;
+            padding: 25px;
+            border-radius: 14px;
+            box-shadow: 0 4px 18px rgba(0,0,0,0.06);
+        }
+
+        .table th {
+            background: #edf3fb;
+            color: #173b70;
+        }
+
+        .role-admin {
+            background: #e7d8ff;
+            color: #673ab7;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+
+        .role-student {
+            background: #d9f5e5;
+            color: #16834a;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+
+        .back-btn {
+            background: #173b70;
+            color: white;
+            text-decoration: none;
+            padding: 10px 18px;
+            border-radius: 7px;
+        }
+
+        .back-btn:hover {
+            background: #24569a;
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header class="header">
+        <h2>CampusCare</h2>
+        <p class="mb-0">Admin Panel / Manage Users</p>
+    </header>
+
+    <div class="container">
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2 class="fw-bold">Manage Users</h2>
+                <p class="text-muted">View all registered CampusCare users.</p>
+            </div>
+
+            <a href="{{ url_for('admin_dashboard') }}" class="back-btn">
+                Back to Dashboard
+            </a>
+        </div>
+
+        <div class="user-card">
+
+            <h5 class="mb-4">Registered Users</h5>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for user in users %}
+                        <tr>
+                            <td>{{ user.id }}</td>
+                            <td class="fw-semibold">{{ user.name }}</td>
+                            <td>{{ user.email }}</td>
+                            <td>
+                                {% if user.role == 'admin' %}
+                                    <span class="role-admin">Admin</span>
+                                {% else %}
+                                    <span class="role-student">Student</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="4" class="text-center text-muted py-4">
+                                No registered users found.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+
+                </table>
+            </div>
+
+        </div>
+
+    </div>
+
+</body>
+</html>
