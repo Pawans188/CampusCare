@@ -334,13 +334,19 @@ def save_uploaded_image(file):
 
 # LOGIN REQUIRED HELPER
 
-def login_required():
+from functools import wraps
 
-    if not session.get("user_id"):
-        flash("Please log in to continue.")
-        return redirect(url_for("login"))
+def login_required(f):
+    @wraps(f)
+    def decorated_function(*args, **kwargs):
 
-    return None
+        if not session.get("user_id"):
+            flash("Please log in to continue.")
+            return redirect(url_for("login"))
+
+        return f(*args, **kwargs)
+
+    return decorated_function
 
 
 # ADMIN ACCESS HELPER
@@ -1069,6 +1075,7 @@ def logout():
 # REPORT LOST ITEM
 
 @app.route("/lost-item", methods=["GET", "POST"])
+@login_required
 def lost_item():
 
     if request.method == "POST":
@@ -1109,9 +1116,10 @@ def lost_item():
     return render_template("lost_item.html")
 
 
-# REPORT FOUND ITEM
 
+# REPORT FOUND ITEM
 @app.route("/found-item", methods=["GET", "POST"])
+@login_required
 def found_item():
 
     if request.method == "POST":
@@ -1150,8 +1158,7 @@ def found_item():
         return redirect(url_for("home"))
 
     return render_template("found_item.html")
-
-
+    
 # BROWSE ITEMS
 
 @app.route("/items")
