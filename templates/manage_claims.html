@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Claim Found Item | CampusCare</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; }
+        body { min-height: 100vh; margin: 0; padding: 35px 15px; display: flex; align-items: center; justify-content: center; background: #f4f7fb; font-family: Inter, sans-serif; color: #172033; }
+        .claim-card { width: 100%; max-width: 720px; padding: 32px; background: white; border: 1px solid #e8edf5; border-radius: 18px; box-shadow: 0 12px 35px rgba(23,37,84,.07); }
+        .page-title { color: #172554; font-weight: 800; letter-spacing: -.7px; }
+        .form-label { font-weight: 700; font-size: 14px; }
+        .form-control { padding: 11px 13px; border-color: #dbe2ee; border-radius: 9px; }
+        .form-control:focus { border-color: #2563eb; box-shadow: 0 0 0 .2rem rgba(37,99,235,.12); }
+        .readonly-box { background: #f5f7fb; }
+        .help-text { color: #64748b; font-size: 12px; }
+        .btn-submit { background: #2563eb; border: 0; padding: 12px 20px; font-weight: 700; }
+        .btn-submit:hover { background: #1d4ed8; }
+        @media(max-width:576px) { .claim-card { padding: 22px 18px; } }
+    </style>
+</head>
+<body>
+<div class="claim-card">
+    <p class="text-primary fw-bold small mb-2">OWNERSHIP VERIFICATION</p>
+    <h1 class="page-title h2 mb-2">Claim Found Item</h1>
+    <p class="text-secondary mb-4">Provide details that can help the CampusCare admin verify your ownership.</p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-warning" role="alert">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <form method="POST" action="{{ url_for('submit_claim', found_item_id=item['id']) }}">
+        <div class="mb-3">
+            <label class="form-label">Item Name</label>
+            <input class="form-control readonly-box" value="{{ item['item_name'] }}" readonly>
+        </div>
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Category</label>
+                <input class="form-control readonly-box" value="{{ item['category'] }}" readonly>
+            </div>
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Found Location</label>
+                <input class="form-control readonly-box" value="{{ item['location'] }}" readonly>
+            </div>
+        </div>
+
+        <hr class="my-4">
+        <h5 class="fw-bold mb-3">Ownership Details</h5>
+
+        <div class="mb-3">
+            <label for="item_color" class="form-label">What is the item's colour? <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" id="item_color" name="item_color" maxlength="60" required
+                   value="{{ request.form.get('item_color', '') }}" placeholder="Example: Navy blue with a black cover">
+        </div>
+
+        <div class="mb-3">
+            <label for="identifying_details" class="form-label">Unique identifying details <span class="text-danger">*</span></label>
+            <textarea class="form-control" id="identifying_details" name="identifying_details" rows="3" maxlength="500" required
+                      placeholder="Mention a sticker, initials, small mark, design, or another detail not shown in the public listing.">{{ request.form.get('identifying_details', '') }}</textarea>
+            <div class="help-text mt-1">Do not include passwords, financial information, or other sensitive personal data.</div>
+        </div>
+
+        <div class="mb-3">
+            <label for="purchase_date" class="form-label">Approximate purchase date <span class="text-secondary fw-normal">(optional)</span></label>
+            <input type="date" class="form-control" id="purchase_date" name="purchase_date"
+                   value="{{ request.form.get('purchase_date', '') }}">
+        </div>
+
+        <div class="mb-4">
+            <label for="claim_message" class="form-label">Why does this item belong to you? <span class="text-danger">*</span></label>
+            <textarea class="form-control" id="claim_message" name="claim_message" rows="4" maxlength="1000" required
+                      placeholder="Explain when and where you lost the item, and share any other useful ownership information.">{{ request.form.get('claim_message', '') }}</textarea>
+            <div class="help-text mt-1">Maximum 1000 characters.</div>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2">
+            <button type="submit" class="btn btn-primary btn-submit">Submit Claim</button>
+            <a href="{{ url_for('view_items') }}" class="btn btn-outline-secondary px-4">Back to Browse Items</a>
+        </div>
+    </form>
+</div>
+</body>
+</html>
