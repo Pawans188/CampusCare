@@ -1,0 +1,314 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Reports | CampusCare</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            background: #f4f7fb;
+            font-family: Arial, sans-serif;
+            color: #1e293b;
+        }
+
+        .page-header {
+            background: linear-gradient(135deg, #172554, #2563eb);
+            color: white;
+            padding: 30px;
+            border-radius: 16px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 18px rgba(23, 37, 84, 0.15);
+        }
+
+        .report-card {
+            background: white;
+            border-radius: 15px;
+            padding: 22px;
+            margin-bottom: 20px;
+            box-shadow: 0 3px 14px rgba(0,0,0,0.05);
+            border: 1px solid #e8edf5;
+            transition: 0.2s ease;
+        }
+
+        .report-card:hover {
+            box-shadow: 0 7px 20px rgba(0,0,0,0.09);
+            transform: translateY(-2px);
+        }
+
+        .item-image {
+            width: 100%;
+            max-width: 240px;
+            height: 190px;
+            object-fit: contain;
+            background: #f8faff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 5px;
+        }
+
+        .image-placeholder {
+            width: 100%;
+            max-width: 240px;
+            height: 190px;
+            background: #f1f5f9;
+            border: 1px dashed #cbd5e1;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 45px;
+        }
+
+        .report-type {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            text-transform: uppercase;
+            background: #dbeafe;
+            color: #1d4ed8;
+            margin-bottom: 10px;
+        }
+
+        .status {
+            font-weight: bold;
+            text-transform: capitalize;
+        }
+
+        .pending { color: #d97706; }
+        .approved { color: #15803d; }
+        .rejected { color: #dc2626; }
+
+        .report-details p {
+            margin-bottom: 9px;
+            line-height: 1.5;
+        }
+
+        .action-area {
+            border-top: 1px solid #e8edf5;
+            margin-top: 18px;
+            padding-top: 15px;
+        }
+
+        .btn {
+            border-radius: 8px;
+            font-weight: 600;
+        }
+
+        @media (max-width: 576px) {
+            .page-header {
+                padding: 22px;
+            }
+
+            .report-card {
+                padding: 16px;
+            }
+
+            .item-image,
+            .image-placeholder {
+                max-width: 100%;
+                height: 210px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container py-4">
+
+    <div class="page-header">
+        <h2 class="fw-bold mb-2">Manage Reports</h2>
+        <p class="mb-0">
+            Review item photographs, verify details and manage lost and found reports.
+        </p>
+    </div>
+
+    <a href="{{ url_for('admin_dashboard') }}"
+       class="btn btn-outline-primary mb-4">
+        ← Back to Dashboard
+    </a>
+
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-success alert-dismissible fade show">
+                    {{ message }}
+                    <button type="button" class="btn-close"
+                            data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <h4 class="fw-bold mb-3">
+        All Reports
+        <span class="badge bg-primary">{{ reports|length }}</span>
+    </h4>
+
+    {% if reports %}
+
+        {% for report in reports %}
+
+            <div class="report-card">
+
+                <div class="row g-4">
+
+                    <!-- Item Image -->
+                    <div class="col-md-4 col-lg-3">
+
+                        {% if report["image_filename"] %}
+
+                            <img
+                                src="{{ url_for('static', filename='uploads/' ~ report['image_filename']) }}"
+                                alt="{{ report['item_name'] }}"
+                                class="item-image"
+                                loading="lazy"
+                            >
+
+                        {% else %}
+
+                            <div class="image-placeholder">
+                                {% if report["report_type"] == "Lost" %}
+                                    🔍
+                                {% else %}
+                                    🎁
+                                {% endif %}
+                            </div>
+
+                            <small class="text-muted d-block mt-2">
+                                No image uploaded
+                            </small>
+
+                        {% endif %}
+
+                    </div>
+
+                    <!-- Report Details -->
+                    <div class="col-md-8 col-lg-6 report-details">
+
+                        <span class="report-type">
+                            {{ report["report_type"] }} Item
+                        </span>
+
+                        <h5 class="fw-bold mb-3">
+                            {{ report["item_name"] }}
+                        </h5>
+
+                        <p>
+                            <strong>Category:</strong>
+                            {{ report["category"] }}
+                        </p>
+
+                        <p>
+                            <strong>Location:</strong>
+                            {{ report["location"] }}
+                        </p>
+
+                        <p>
+                            <strong>Date:</strong>
+                            {{ report["date"] }}
+                        </p>
+
+                        <p>
+                            <strong>Description:</strong>
+                            {{ report["description"] or "No description provided" }}
+                        </p>
+
+                        <p>
+                            <strong>Status:</strong>
+
+                            <span class="status {{ report['status'] }}">
+                                {{ report["status"] }}
+                            </span>
+                        </p>
+
+                    </div>
+
+                    <!-- Admin Actions -->
+                    <div class="col-lg-3">
+
+                        <div class="action-area">
+
+                            <h6 class="fw-bold mb-3">
+                                Admin Actions
+                            </h6>
+
+                            {% if report["status"] == "pending" %}
+
+                                <form method="POST"
+                                      action="{{ url_for('update_report_status') }}"
+                                      class="mb-2">
+
+                                    <input type="hidden" name="report_id"
+                                           value="{{ report['id'] }}">
+
+                                    <input type="hidden" name="report_type"
+                                           value="{{ report['report_type'] }}">
+
+                                    <input type="hidden" name="status"
+                                           value="approved">
+
+                                    <button type="submit"
+                                            class="btn btn-success w-100">
+                                        ✓ Approve Report
+                                    </button>
+
+                                </form>
+
+                                <form method="POST"
+                                      action="{{ url_for('update_report_status') }}">
+
+                                    <input type="hidden" name="report_id"
+                                           value="{{ report['id'] }}">
+
+                                    <input type="hidden" name="report_type"
+                                           value="{{ report['report_type'] }}">
+
+                                    <input type="hidden" name="status"
+                                           value="rejected">
+
+                                    <button type="submit"
+                                            class="btn btn-danger w-100">
+                                        ✕ Reject Report
+                                    </button>
+
+                                </form>
+
+                            {% else %}
+
+                                <span class="badge bg-secondary p-2">
+                                    Already Reviewed
+                                </span>
+
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <div class="alert alert-info">
+            No reports have been submitted yet.
+        </div>
+
+    {% endif %}
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>
