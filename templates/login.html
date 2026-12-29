@@ -4,30 +4,620 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CampusCare - Login</title>
+    <title>Login | CampusCare</title>
+
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            background: linear-gradient(135deg, #eaf0ff, #f5f7ff, #e8f4ff);
+            font-family: Arial, sans-serif;
+        }
+
+        /* NAVBAR */
+
+        .cc-navbar {
+            background: #172554;
+            color: white;
+            min-height: 70px;
+            padding: 0 5%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            position: relative;
+            z-index: 100;
+        }
+
+        .cc-logo {
+            color: white;
+            text-decoration: none;
+            font-size: 23px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .cc-nav-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex: 1;
+            gap: 20px;
+        }
+
+        .cc-nav-links,
+        .cc-nav-account {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .cc-navbar a:not(.cc-logo) {
+            color: #e2e8f0;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            padding: 11px 13px;
+            border-radius: 8px;
+            transition: 0.2s;
+            white-space: nowrap;
+        }
+
+        .cc-navbar a:not(.cc-logo):hover,
+        .cc-navbar a.active {
+            background: #3157d5;
+            color: white;
+        }
+
+        .cc-menu-toggle {
+            display: none;
+            border: 1px solid #64748b;
+            background: transparent;
+            color: white;
+            border-radius: 8px;
+            padding: 7px 12px;
+            font-size: 23px;
+            cursor: pointer;
+        }
+
+        /* LOGIN CARD */
+
+        .auth-container {
+            width: calc(100% - 30px);
+            max-width: 440px;
+            margin: 55px auto;
+            background: white;
+            padding: 42px;
+            border-radius: 22px;
+            box-shadow: 0 15px 45px rgba(30, 58, 138, 0.12);
+            animation: cardAppear 0.5s ease;
+        }
+
+        @keyframes cardAppear {
+            from {
+                opacity: 0;
+                transform: translateY(15px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .auth-logo {
+            text-align: center;
+            font-size: 34px;
+            font-weight: 800;
+            color: #3157d5;
+            margin-bottom: 12px;
+        }
+
+        .auth-heading {
+            text-align: center;
+            color: #101b3c;
+            font-size: 28px;
+            margin: 15px 0 8px;
+        }
+
+        .auth-subtitle {
+            text-align: center;
+            color: #64748b;
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 30px;
+        }
+
+        /* FLASH MESSAGES */
+
+        .flash-message {
+            padding: 13px 15px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .flash-success {
+            background: #dcfce7;
+            color: #166534;
+            border: 1px solid #bbf7d0;
+        }
+
+        .flash-error {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+        }
+
+        /* FORM */
+
+        .auth-form label {
+            display: block;
+            color: #263451;
+            font-weight: 600;
+            font-size: 14px;
+            margin: 18px 0 8px;
+        }
+
+        .auth-form input {
+            width: 100%;
+            padding: 14px 15px;
+            border: 1px solid #dbe2ef;
+            border-radius: 10px;
+            font-size: 15px;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        .auth-form input:focus {
+            border-color: #3157d5;
+            box-shadow: 0 0 0 3px rgba(49, 87, 213, 0.12);
+        }
+
+        .auth-form input::placeholder {
+            color: #94a3b8;
+        }
+
+        /* PASSWORD SHOW/HIDE */
+
+        .password-wrapper {
+            position: relative;
+            width: 100%;
+        }
+
+        .password-wrapper input {
+            padding-right: 50px;
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            font-size: 19px;
+            padding: 5px;
+        }
+
+        .password-toggle:focus-visible {
+            outline: 2px solid #3157d5;
+            border-radius: 5px;
+        }
+
+        /* FORGOT PASSWORD */
+
+        .forgot-password {
+            display: block;
+            text-align: right;
+            margin-top: 12px;
+        }
+
+        .forgot-password a {
+            color: #3157d5;
+            font-size: 13px;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .forgot-password a:hover {
+            text-decoration: underline;
+        }
+
+        /* LOGIN BUTTON */
+
+        .auth-button {
+            width: 100%;
+            padding: 15px;
+            margin-top: 25px;
+            border: none;
+            border-radius: 10px;
+            background: #3157d5;
+            color: white;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .auth-button:hover {
+            background: #2445b5;
+            transform: translateY(-2px);
+        }
+
+        .auth-button:disabled {
+            background: #64748b;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* FOOTER */
+
+        .auth-footer {
+            text-align: center;
+            color: #64748b;
+            font-size: 14px;
+            margin-top: 25px;
+        }
+
+        .auth-footer a,
+        .back-home {
+            color: #3157d5;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .auth-footer a:hover,
+        .back-home:hover {
+            text-decoration: underline;
+        }
+
+        .back-link {
+            text-align: center;
+            margin-top: 22px;
+            font-size: 14px;
+        }
+
+        /* MOBILE RESPONSIVE */
+
+        @media (max-width: 900px) {
+            .cc-navbar {
+                flex-wrap: wrap;
+                padding: 14px 5%;
+            }
+
+            .cc-menu-toggle {
+                display: block;
+            }
+
+            .cc-nav-content {
+                display: none;
+                flex-basis: 100%;
+                flex-direction: column;
+                align-items: stretch;
+                gap: 10px;
+                padding: 10px 0;
+            }
+
+            .cc-nav-content.show {
+                display: flex;
+            }
+
+            .cc-nav-links,
+            .cc-nav-account {
+                flex-direction: column;
+                align-items: stretch;
+                width: 100%;
+            }
+
+            .cc-navbar a:not(.cc-logo) {
+                display: block;
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .auth-container {
+                padding: 28px 22px;
+                margin-top: 30px;
+            }
+
+            .auth-heading {
+                font-size: 25px;
+            }
+        }
+    </style>
 </head>
+
 <body>
 
-    <h1>CampusCare Login</h1>
+    <!-- NAVBAR -->
 
-    <form action="{{ url_for('login') }}" method="POST">
+    <nav class="cc-navbar">
 
-        <label>Email:</label>
-        <input type="email" name="email" placeholder="Enter your email" required>
+        <a href="{{ url_for('home') }}" class="cc-logo">
+            🎒 CampusCare
+        </a>
 
-        <label>Password:</label>
-        <input type="password" name="password" placeholder="Enter your password" required>
+        <button class="cc-menu-toggle"
+                id="menuToggle"
+                type="button"
+                aria-label="Toggle navigation"
+                aria-expanded="false">
+            ☰
+        </button>
 
-        <button type="submit">Login</button>
+        <div class="cc-nav-content" id="navContent">
 
-    </form>
+            <div class="cc-nav-links">
 
-    <p>Don't have an account?
-        <a href="{{ url_for('register') }}">Create Account</a>
-    </p>
+                <a href="{{ url_for('home') }}">Home</a>
+                <a href="{{ url_for('view_items') }}">Browse Items</a>
+                <a href="{{ url_for('lost_item') }}">Report Lost</a>
+                <a href="{{ url_for('found_item') }}">Report Found</a>
 
-    <a href="{{ url_for('home') }}">Back to Home</a>
+            </div>
+
+            <div class="cc-nav-account">
+
+                {% if session.get('user_id') %}
+
+                    <a href="#">
+                        Hi, {{ session.get('user_name', 'User') }}
+                    </a>
+
+                    {% if session.get('user_role') == 'admin' %}
+
+                        <a href="{{ url_for('admin_dashboard') }}">
+                            Admin Dashboard
+                        </a>
+
+                    {% else %}
+
+                        <a href="{{ url_for('my_claims') }}">My Claims</a>
+
+                        <a href="{{ url_for('notifications') }}">
+                            Notifications
+
+                            {% if unread_notification_count > 0 %}
+                                <span style="background:#ef4444;color:white;
+                                padding:2px 7px;border-radius:20px;
+                                font-size:11px;">
+                                    {{ unread_notification_count }}
+                                </span>
+                            {% endif %}
+
+                        </a>
+
+                    {% endif %}
+
+                    <a href="{{ url_for('logout') }}">Logout</a>
+
+                {% else %}
+
+                    <a href="{{ url_for('login') }}" class="active">
+                        Login
+                    </a>
+
+                    <a href="{{ url_for('register') }}">
+                        Get Started
+                    </a>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </nav>
+
+
+    <!-- LOGIN FORM -->
+
+    <main class="auth-container">
+
+        <div class="auth-logo">🎒 CampusCare</div>
+
+        <h1 class="auth-heading">Welcome Back!</h1>
+
+        <p class="auth-subtitle">
+            Login to your account and reconnect with your belongings.
+        </p>
+
+
+        <!-- FLASH MESSAGES -->
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+
+            {% if messages %}
+
+                {% for category, message in messages %}
+
+                    <div class="flash-message
+                        {% if category == 'success' %}
+                            flash-success
+                        {% else %}
+                            flash-error
+                        {% endif %}">
+
+                        {{ message }}
+
+                    </div>
+
+                {% endfor %}
+
+            {% endif %}
+
+        {% endwith %}
+
+
+        <!-- LOGIN FORM -->
+
+        <form action="{{ url_for('login') }}"
+              method="POST"
+              class="auth-form"
+              id="loginForm">
+
+            <label for="email">Email Address</label>
+
+            <input
+                type="email"
+                id="email"
+                name="email"
+                placeholder="Enter your email"
+                autocomplete="username"
+                required
+            >
+
+            <label for="password">Password</label>
+
+            <div class="password-wrapper">
+
+                <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    placeholder="Enter your password"
+                    autocomplete="current-password"
+                    required
+                >
+
+                <button
+                    type="button"
+                    class="password-toggle"
+                    id="passwordToggle"
+                    aria-label="Show password"
+                    aria-pressed="false"
+                >
+                    👁️
+                </button>
+
+            </div>
+
+            <!-- FORGOT PASSWORD LINK -->
+
+            <div class="forgot-password">
+                <a href="{{ url_for('forgot_password') }}">
+                    Forgot Password?
+                </a>
+            </div>
+
+            <button type="submit"
+                    class="auth-button"
+                    id="loginButton">
+
+                Login to CampusCare →
+
+            </button>
+
+        </form>
+
+
+        <!-- FOOTER -->
+
+        <div class="auth-footer">
+
+            Don't have an account?
+            <a href="{{ url_for('register') }}">Create Account</a>
+
+        </div>
+
+        <div class="back-link">
+
+            <a href="{{ url_for('home') }}" class="back-home">
+                ← Back to Home
+            </a>
+
+        </div>
+
+    </main>
+
+
+    <!-- JAVASCRIPT -->
+
+    <script>
+
+        // MOBILE NAVBAR
+
+        const menuToggle = document.getElementById("menuToggle");
+        const navContent = document.getElementById("navContent");
+
+        menuToggle.addEventListener("click", function () {
+
+            navContent.classList.toggle("show");
+
+            const isOpen = navContent.classList.contains("show");
+
+            menuToggle.textContent = isOpen ? "✕" : "☰";
+
+            menuToggle.setAttribute("aria-expanded", isOpen);
+
+        });
+
+
+        // PASSWORD ELEMENTS
+
+        const passwordInput = document.getElementById("password");
+        const passwordToggle = document.getElementById("passwordToggle");
+
+
+        // PASSWORD SHOW/HIDE
+
+        passwordToggle.addEventListener("click", function () {
+
+            const isPasswordHidden = passwordInput.type === "password";
+
+            passwordInput.type = isPasswordHidden ? "text" : "password";
+
+            passwordToggle.textContent = isPasswordHidden ? "🙈" : "👁️";
+
+            passwordToggle.setAttribute(
+                "aria-label",
+                isPasswordHidden ? "Hide password" : "Show password"
+            );
+
+            passwordToggle.setAttribute(
+                "aria-pressed",
+                isPasswordHidden ? "true" : "false"
+            );
+
+        });
+
+
+        // EMAIL INPUT CLEANUP
+
+        const emailInput = document.getElementById("email");
+
+        emailInput.addEventListener("blur", function () {
+
+            emailInput.value = emailInput.value.trim().toLowerCase();
+
+        });
+
+
+        // LOGIN BUTTON LOADING EFFECT
+
+        const loginForm = document.getElementById("loginForm");
+        const loginButton = document.getElementById("loginButton");
+
+        loginForm.addEventListener("submit", function () {
+
+            emailInput.value = emailInput.value.trim().toLowerCase();
+
+            loginButton.disabled = true;
+            loginButton.textContent = "Please wait...";
+
+        });
+
+    </script>
 
 </body>
 </html>
