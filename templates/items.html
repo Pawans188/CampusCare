@@ -1,49 +1,909 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>View Items</title>
+    <title>Browse Items | CampusCare</title>
 
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #f4f7fc;
+            font-family: Arial, sans-serif;
+            color: #101b3c;
+        }
+
+        /* NAVBAR */
+        .items-navbar {
+            background: #172554;
+            padding: 13px 0;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.08);
+        }
+
+        .items-navbar-inner {
+            max-width: 1400px;
+            width: 86%;
+            margin: auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .items-logo {
+            font-size: 25px;
+            font-weight: 800;
+            color: white;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .items-logo:hover {
+            color: #bfdbfe;
+        }
+
+        .items-nav-toggle {
+            display: none;
+            border: 1px solid rgba(255,255,255,0.5);
+            border-radius: 7px;
+            background: transparent;
+            color: white;
+            padding: 8px 12px;
+            font-size: 23px;
+            cursor: pointer;
+        }
+
+        .items-navbar-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex: 1;
+            gap: 15px;
+        }
+
+        .items-nav-primary,
+        .items-nav-account {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .items-nav-links a,
+        .items-nav-account span {
+            color: #dbeafe;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            padding: 10px 11px;
+            border-radius: 8px;
+            white-space: nowrap;
+            transition: 0.2s;
+        }
+
+        .items-nav-links a:hover {
+            background: rgba(255,255,255,0.13);
+            color: white;
+        }
+
+        .items-nav-links a.active {
+            background: rgba(255,255,255,0.15);
+            color: white;
+        }
+
+        .items-nav-links a.nav-highlight {
+            background: #2563eb;
+            color: white;
+        }
+
+        .items-nav-links a.nav-highlight:hover {
+            background: #1d4ed8;
+        }
+
+        .notification-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 19px;
+            height: 19px;
+            padding: 0 5px;
+            margin-left: 4px;
+            background: #ef4444;
+            color: white !important;
+            font-size: 10px !important;
+            font-weight: 800;
+            border-radius: 50px;
+            vertical-align: middle;
+        }
+
+        /* HERO */
+        .items-hero {
+            padding: 65px 20px;
+            text-align: center;
+            background: linear-gradient(135deg, #203e9d, #4169e1);
+            color: white;
+        }
+
+        .items-hero .eyebrow {
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 3px;
+            color: #dbeafe;
+        }
+
+        .items-hero h1 {
+            font-size: 38px;
+            margin: 15px 0;
+        }
+
+        .items-hero p {
+            max-width: 600px;
+            margin: auto;
+            color: #e0eaff;
+            line-height: 1.7;
+            font-size: 15px;
+        }
+
+        .items-container {
+            max-width: 1150px;
+            margin: 40px auto;
+            padding: 0 22px;
+        }
+
+        /* SEARCH */
+        .search-panel {
+            background: white;
+            padding: 22px;
+            border-radius: 16px;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            box-shadow: 0 5px 20px rgba(30,58,138,0.06);
+            margin-bottom: 45px;
+        }
+
+        .search-panel input,
+        .search-panel select {
+            flex: 1;
+            min-width: 200px;
+            padding: 14px;
+            border: 1px solid #dbe2ef;
+            border-radius: 10px;
+            font-size: 14px;
+            outline: none;
+            background: white;
+        }
+
+        .search-panel input:focus,
+        .search-panel select:focus {
+            border-color: #3157d5;
+            box-shadow: 0 0 0 3px rgba(49,87,213,0.1);
+        }
+
+        /* SECTIONS */
+        .section-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 22px;
+        }
+
+        .section-heading h2 {
+            font-size: 25px;
+            margin: 0;
+            color: #101b3c;
+        }
+
+        .section-label {
+            color: #64748b;
+            font-size: 13px;
+            margin-top: 8px;
+        }
+
+        .item-count {
+            background: #eaf0ff;
+            color: #3157d5;
+            padding: 8px 13px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .items-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 22px;
+            margin-bottom: 55px;
+        }
+
+        .item-card {
+            background: white;
+            border: 1px solid #e8edf5;
+            border-radius: 16px;
+            padding: 23px;
+            box-shadow: 0 5px 20px rgba(30,58,138,0.05);
+            transition: 0.3s;
+            overflow-wrap: anywhere;
+        }
+
+        .item-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 28px rgba(30,58,138,0.11);
+        }
+
+        .item-image {
+            display: block;
+            width: 100%;
+            height: 190px;
+            object-fit: contain;
+            background: #f8faff;
+            border: 1px solid #e8edf5;
+            border-radius: 12px;
+            margin-bottom: 17px;
+        }
+
+        .item-image-placeholder {
+            width: 100%;
+            height: 190px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f1f5ff;
+            border: 1px dashed #cbd5e1;
+            border-radius: 12px;
+            margin-bottom: 17px;
+            font-size: 45px;
+        }
+
+        .item-card h3 {
+            font-size: 19px;
+            color: #101b3c;
+            margin: 0 0 12px;
+        }
+
+        .item-category {
+            display: inline-block;
+            background: #f1f5f9;
+            color: #475569;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            margin-bottom: 15px;
+        }
+
+        .item-details {
+            color: #64748b;
+            font-size: 14px;
+            line-height: 1.9;
+        }
+
+        .item-description {
+            border-top: 1px solid #edf0f5;
+            margin-top: 15px;
+            padding-top: 13px;
+            color: #475569;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .claim-button {
+            display: block;
+            width: 100%;
+            box-sizing: border-box;
+            text-align: center;
+            text-decoration: none;
+            background: #2563eb;
+            color: white;
+            padding: 12px;
+            border-radius: 9px;
+            font-size: 14px;
+            font-weight: 700;
+            margin-top: 18px;
+            transition: 0.3s;
+        }
+
+        .claim-button:hover {
+            background: #1d4ed8;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .claimed-label {
+            display: block;
+            text-align: center;
+            background: #dcfce7;
+            color: #166534;
+            padding: 11px;
+            border-radius: 9px;
+            font-size: 13px;
+            font-weight: 700;
+            margin-top: 18px;
+        }
+
+        .empty-state {
+            grid-column: 1 / -1;
+            text-align: center;
+            background: white;
+            padding: 45px 20px;
+            border-radius: 16px;
+            color: #64748b;
+        }
+
+        .empty-state .empty-icon {
+            font-size: 42px;
+            margin-bottom: 12px;
+        }
+
+        .empty-state h3 {
+            color: #101b3c;
+            margin: 8px 0;
+        }
+
+        .no-results {
+            display: none;
+            text-align: center;
+            color: #64748b;
+            padding: 25px;
+        }
+
+        /* CTA */
+        .items-cta {
+            background: linear-gradient(135deg, #203e9d, #4169e1);
+            color: white;
+            padding: 40px 25px;
+            border-radius: 18px;
+            text-align: center;
+            margin: 20px 0 45px;
+        }
+
+        .items-cta h2 {
+            margin-top: 0;
+            font-size: 25px;
+        }
+
+        .items-cta p {
+            color: #e0eaff;
+            line-height: 1.6;
+        }
+
+        .cta-button {
+            display: inline-block;
+            background: white;
+            color: #3157d5;
+            text-decoration: none;
+            padding: 13px 22px;
+            border-radius: 9px;
+            font-weight: 700;
+            margin-top: 12px;
+            transition: 0.3s;
+        }
+
+        .cta-button:hover {
+            transform: translateY(-2px);
+            background: #edf2ff;
+        }
+
+        .items-footer {
+            background: #101b3c;
+            color: #cbd5e1;
+            text-align: center;
+            padding: 25px 15px;
+            font-size: 13px;
+        }
+
+        /* TABLET */
+        @media (max-width: 1100px) {
+            .items-navbar-inner {
+                width: 92%;
+                flex-wrap: wrap;
+            }
+
+            .items-navbar-content {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .items-nav-primary,
+            .items-nav-account {
+                justify-content: center;
+                flex-wrap: wrap;
+            }
+
+            .items-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        /* MOBILE */
+        @media (max-width: 760px) {
+            .items-navbar-inner {
+                width: 90%;
+                justify-content: space-between;
+            }
+
+            .items-nav-toggle {
+                display: block;
+            }
+
+            .items-navbar-content {
+                display: none;
+                width: 100%;
+                flex-direction: column;
+                align-items: stretch;
+                gap: 8px;
+                padding-top: 12px;
+            }
+
+            .items-navbar-content.show {
+                display: flex;
+            }
+
+            .items-nav-primary,
+            .items-nav-account {
+                width: 100%;
+                flex-direction: column;
+                align-items: stretch;
+                gap: 3px;
+            }
+
+            .items-nav-links a,
+            .items-nav-account span {
+                display: block;
+                width: 100%;
+                padding: 11px 13px;
+            }
+
+            .items-hero h1 {
+                font-size: 29px;
+            }
+
+            .items-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .section-heading h2 {
+                font-size: 21px;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .items-hero h1 {
+                font-size: 25px;
+            }
+
+            .items-container {
+                padding: 0 14px;
+            }
+        }
+    </style>
 </head>
+
 <body>
 
-    <h1>Lost and Found Items</h1>
+    <!-- NAVIGATION -->
 
-    <section class="welcome">
-        <h2>Reported Items</h2>
+    <nav class="items-navbar">
+        <div class="items-navbar-inner">
 
-        <h3>Lost Items</h3>
+            <a href="{{ url_for('home') }}" class="items-logo">
+                🎒 CampusCare
+            </a>
 
-        {% for item in lost_items %}
-            <div class="option-card">
-                <h3>{{ item[1] }}</h3>
-                <p>Category: {{ item[2] }}</p>
-                <p>Last Seen: {{ item[3] }}</p>
-                <p>Date Lost: {{ item[4] }}</p>
-                <p>Description: {{ item[5] }}</p>
+            <button
+                class="items-nav-toggle"
+                id="itemsMenuToggle"
+                type="button"
+                aria-label="Toggle navigation"
+                aria-expanded="false"
+                aria-controls="itemsNavbarContent">
+                ☰
+            </button>
+
+            <div class="items-navbar-content items-nav-links" id="itemsNavbarContent">
+
+                <div class="items-nav-primary">
+                    <a href="{{ url_for('home') }}">Home</a>
+
+                    <a href="{{ url_for('view_items') }}" class="active">
+                        Browse Items
+                    </a>
+
+                    <a href="{{ url_for('lost_item') }}">Report Lost</a>
+
+                    <a href="{{ url_for('found_item') }}">Report Found</a>
+                </div>
+
+                <div class="items-nav-account">
+
+                    {% if session.get('user_id') %}
+
+                        <span>
+                            Hi, {{ session.get('user_name') }}
+                        </span>
+
+                        {% if session.get('user_role') == 'student' %}
+
+                            <a href="{{ url_for('my_claims') }}">
+                                📋 My Claims
+                            </a>
+
+                            <a href="{{ url_for('notifications') }}" class="nav-highlight">
+                                🔔 Notifications
+
+                                {% if unread_notification_count > 0 %}
+                                    <span class="notification-badge">
+                                        {{ unread_notification_count }}
+                                    </span>
+                                {% endif %}
+                            </a>
+
+                        {% elif session.get('user_role') == 'admin' %}
+
+                            <a href="{{ url_for('admin_dashboard') }}" class="nav-highlight">
+                                🛡️ Admin Dashboard
+                            </a>
+
+                        {% endif %}
+
+                        <a href="{{ url_for('logout') }}">Logout</a>
+
+                    {% else %}
+
+                        <a href="{{ url_for('login') }}">Login</a>
+
+                        <a href="{{ url_for('register') }}" class="nav-highlight">
+                            Get Started
+                        </a>
+
+                    {% endif %}
+
+                </div>
+
             </div>
-        {% else %}
-            <p>No lost items reported yet.</p>
-        {% endfor %}
+        </div>
+    </nav>
 
-        <h3>Found Items</h3>
 
-        {% for item in found_items %}
-            <div class="option-card">
-                <h3>{{ item[1] }}</h3>
-                <p>Category: {{ item[2] }}</p>
-                <p>Found Location: {{ item[3] }}</p>
-                <p>Date Found: {{ item[4] }}</p>
-                <p>Description: {{ item[5] }}</p>
-            </div>
-        {% else %}
-            <p>No found items reported yet.</p>
-        {% endfor %}
+    <!-- HERO SECTION -->
+
+    <section class="items-hero">
+
+        <div class="eyebrow">CAMPUS COMMUNITY</div>
+
+        <h1>Explore Lost & Found Items</h1>
+
+        <p>
+            Browse reported belongings from your campus.
+            You might find something you've been looking for!
+        </p>
 
     </section>
+
+
+    <main class="items-container">
+
+        <!-- SEARCH AND FILTER -->
+
+        <div class="search-panel">
+
+            <input
+                type="search"
+                id="searchInput"
+                placeholder="🔍 Search by item name, location or description..."
+                aria-label="Search items"
+            >
+
+            <select id="categoryFilter" aria-label="Filter by category">
+
+                <option value="">All Categories</option>
+                <option value="ID Card">ID Card</option>
+                <option value="Books">Books</option>
+                <option value="Mobile Phone">Mobile Phone</option>
+                <option value="Wallet">Wallet</option>
+                <option value="Bag">Bag</option>
+                <option value="Other">Other</option>
+
+            </select>
+
+        </div>
+
+
+        <!-- LOST ITEMS -->
+
+        <section>
+
+            <div class="section-heading">
+
+                <div>
+                    <h2>🔍 Lost Items</h2>
+
+                    <div class="section-label">
+                        Items reported missing by students
+                    </div>
+                </div>
+
+                <span class="item-count">
+                    {{ lost_items|length }} Reports
+                </span>
+
+            </div>
+
+
+            <div class="items-grid" id="lostItemsGrid">
+
+                {% for item in lost_items %}
+
+                <article class="item-card"
+                    data-category="{{ item['category']|lower }}"
+                    data-search="{{ (item['item_name'] ~ ' ' ~ item['category'] ~ ' ' ~ item['location'] ~ ' ' ~ (item['description'] or ''))|lower }}">
+
+                    {% if item['image_filename'] %}
+
+                        <img
+                            src="{{ url_for('static', filename='uploads/' ~ item['image_filename']) }}"
+                            alt="{{ item['item_name'] }} image"
+                            class="item-image"
+                            loading="lazy"
+                        >
+
+                    {% else %}
+
+                        <div class="item-image-placeholder">
+                            🔍
+                        </div>
+
+                    {% endif %}
+
+                    <h3>{{ item['item_name'] }}</h3>
+
+                    <span class="item-category">
+                        {{ item['category'] }}
+                    </span>
+
+                    <div class="item-details">
+                        📍 <strong>Last Seen:</strong> {{ item['location'] }}<br>
+                        📅 <strong>Date Lost:</strong> {{ item['date'] }}
+                    </div>
+
+                    <div class="item-description">
+                        {{ item['description'] or 'No additional description provided.' }}
+                    </div>
+
+                </article>
+
+                {% else %}
+
+                <div class="empty-state">
+                    <div class="empty-icon">📭</div>
+                    <h3>No Lost Items Reported</h3>
+                    <p>There are currently no lost item reports.</p>
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+            <div class="no-results" id="lostNoResults">
+                No matching lost items found.
+            </div>
+
+        </section>
+
+
+        <!-- FOUND ITEMS -->
+
+        <section>
+
+            <div class="section-heading">
+
+                <div>
+                    <h2>🎁 Found Items</h2>
+
+                    <div class="section-label">
+                        Items found and reported by the campus community
+                    </div>
+                </div>
+
+                <span class="item-count">
+                    {{ found_items|length }} Reports
+                </span>
+
+            </div>
+
+
+            <div class="items-grid" id="foundItemsGrid">
+
+                {% for item in found_items %}
+
+                <article class="item-card"
+                    data-category="{{ item['category']|lower }}"
+                    data-search="{{ (item['item_name'] ~ ' ' ~ item['category'] ~ ' ' ~ item['location'] ~ ' ' ~ (item['description'] or ''))|lower }}">
+
+                    {% if item['image_filename'] %}
+
+                        <img
+                            src="{{ url_for('static', filename='uploads/' ~ item['image_filename']) }}"
+                            alt="{{ item['item_name'] }} image"
+                            class="item-image"
+                            loading="lazy"
+                        >
+
+                    {% else %}
+
+                        <div class="item-image-placeholder">
+                            🎁
+                        </div>
+
+                    {% endif %}
+
+                    <h3>{{ item['item_name'] }}</h3>
+
+                    <span class="item-category">
+                        {{ item['category'] }}
+                    </span>
+
+                    <div class="item-details">
+                        📍 <strong>Found At:</strong> {{ item['location'] }}<br>
+                        📅 <strong>Date Found:</strong> {{ item['date'] }}
+                    </div>
+
+                    <div class="item-description">
+                        {{ item['description'] or 'No additional description provided.' }}
+                    </div>
+
+
+                    <!-- CLAIM BUTTON FOR STUDENTS -->
+
+                    {% if session.get('user_role') == 'student' %}
+
+                        {% if not item['claimed'] %}
+
+                            <a
+                                href="{{ url_for('claim_item_form', found_item_id=item['id']) }}"
+                                class="claim-button"
+                            >
+                                Claim This Item →
+                            </a>
+
+                        {% else %}
+
+                            <span class="claimed-label">
+                                ✓ Already Claimed
+                            </span>
+
+                        {% endif %}
+
+                    {% endif %}
+
+                </article>
+
+                {% else %}
+
+                <div class="empty-state">
+                    <div class="empty-icon">🎁</div>
+                    <h3>No Found Items Reported</h3>
+                    <p>There are currently no found item reports.</p>
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+            <div class="no-results" id="foundNoResults">
+                No matching found items.
+            </div>
+
+        </section>
+
+
+        <!-- CALL TO ACTION -->
+
+        <section class="items-cta">
+
+            <h2>Have You Found Something?</h2>
+
+            <p>
+                Help someone recover their belongings.
+                Report the item and support your campus community.
+            </p>
+
+            <a href="{{ url_for('found_item') }}" class="cta-button">
+                Report a Found Item →
+            </a>
+
+        </section>
+
+    </main>
+
+
+    <!-- FOOTER -->
+
+    <footer class="items-footer">
+        © 2026 CampusCare. College Lost & Found Management System.
+    </footer>
+
+
+    <!-- NAVBAR MOBILE TOGGLE -->
+
+    <script>
+        const menuToggle = document.getElementById("itemsMenuToggle");
+        const navbarContent = document.getElementById("itemsNavbarContent");
+
+        menuToggle.addEventListener("click", function () {
+            const isOpen = navbarContent.classList.toggle("show");
+
+            menuToggle.setAttribute("aria-expanded", isOpen);
+            menuToggle.textContent = isOpen ? "✕" : "☰";
+        });
+    </script>
+
+
+    <!-- SEARCH AND CATEGORY FILTER -->
+
+    <script>
+
+        const searchInput = document.getElementById("searchInput");
+        const categoryFilter = document.getElementById("categoryFilter");
+
+        function filterItems() {
+
+            const searchText = searchInput.value.toLowerCase().trim();
+            const selectedCategory = categoryFilter.value.toLowerCase();
+
+            const sections = [
+                {
+                    grid: document.getElementById("lostItemsGrid"),
+                    empty: document.getElementById("lostNoResults")
+                },
+                {
+                    grid: document.getElementById("foundItemsGrid"),
+                    empty: document.getElementById("foundNoResults")
+                }
+            ];
+
+            sections.forEach(section => {
+
+                const cards = section.grid.querySelectorAll(".item-card");
+                let visibleCount = 0;
+
+                cards.forEach(card => {
+
+                    const itemText = card.dataset.search || "";
+                    const itemCategory = card.dataset.category || "";
+
+                    const matchesSearch = itemText.includes(searchText);
+
+                    const matchesCategory =
+                        !selectedCategory || itemCategory === selectedCategory;
+
+                    const shouldShow = matchesSearch && matchesCategory;
+
+                    card.style.display = shouldShow ? "" : "none";
+
+                    if (shouldShow) {
+                        visibleCount++;
+                    }
+
+                });
+
+                section.empty.style.display =
+                    cards.length > 0 && visibleCount === 0 ? "block" : "none";
+
+            });
+
+        }
+
+        searchInput.addEventListener("input", filterItems);
+        categoryFilter.addEventListener("change", filterItems);
+
+    </script>
 
 </body>
 </html>
