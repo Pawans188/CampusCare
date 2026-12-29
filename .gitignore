@@ -1,11 +1,3 @@
-__pycache__/
-*.pyc
-.venv/
-venv/
-lost_found.db
-
-.env
-.env.*
-!.env.example
-
-static/uploads/*
+Flask
+gunicorn
+Pillow
