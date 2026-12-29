@@ -4,31 +4,684 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CampusCare - Register</title>
+    <title>Create Account | CampusCare</title>
+
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #eaf0ff, #f5f7ff, #e8f4ff);
+            font-family: Arial, sans-serif;
+        }
+
+        .navbar {
+            min-height: 72px;
+            padding: 0 7%;
+            background: #172554;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            z-index: 10;
+        }
+
+        .navbar-brand {
+            color: white;
+            font-size: 24px;
+            font-weight: 800;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .navbar-links {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+        }
+
+        .navbar-links a {
+            color: #e2e8f0;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+
+        .navbar-links a:hover,
+        .navbar-links a.active {
+            color: #93c5fd;
+        }
+
+        .navbar-links .get-started {
+            background: #3157d5;
+            padding: 11px 18px;
+            border-radius: 8px;
+            color: white;
+        }
+
+        .navbar-links .get-started:hover {
+            background: #2445b5;
+            color: white;
+        }
+
+        .menu-toggle {
+            display: none;
+            background: transparent;
+            border: none;
+            color: white;
+            font-size: 27px;
+            cursor: pointer;
+        }
+
+        .page-container {
+            min-height: calc(100vh - 72px);
+            padding: 45px 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .register-container {
+            width: 100%;
+            max-width: 470px;
+            padding: 38px 42px;
+            background: white;
+            border-radius: 22px;
+            box-shadow: 0 15px 45px rgba(30, 58, 138, 0.12);
+        }
+
+        .register-logo {
+            text-align: center;
+            font-size: 30px;
+            font-weight: 800;
+            color: #3157d5;
+            margin-bottom: 12px;
+        }
+
+        .register-heading {
+            text-align: center;
+            color: #101b3c;
+            font-size: 27px;
+            margin: 12px 0 8px;
+        }
+
+        .register-subtitle {
+            text-align: center;
+            color: #64748b;
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 25px;
+        }
+
+        .flash-message {
+            padding: 13px 15px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .flash-success {
+            background: #dcfce7;
+            color: #166534;
+            border: 1px solid #bbf7d0;
+        }
+
+        .flash-error {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+        }
+
+        .register-form label {
+            display: block;
+            margin: 17px 0 8px;
+            color: #263451;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .register-form input {
+            width: 100%;
+            padding: 14px 15px;
+            border: 1px solid #dbe2ef;
+            border-radius: 10px;
+            font-size: 15px;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        .register-form input:focus {
+            border-color: #3157d5;
+            box-shadow: 0 0 0 3px rgba(49, 87, 213, 0.12);
+        }
+
+        /* PASSWORD SHOW/HIDE */
+
+        .password-wrapper {
+            position: relative;
+        }
+
+        .password-wrapper input {
+            padding-right: 55px;
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            font-size: 20px;
+            color: #64748b;
+            padding: 5px;
+        }
+
+        .password-toggle:hover {
+            color: #3157d5;
+        }
+
+        /* CONFIRM PASSWORD MESSAGE */
+
+        #passwordMatchMessage {
+            display: none;
+            margin-top: 8px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        /* PASSWORD STRENGTH INDICATOR */
+
+        .password-strength {
+            margin-top: 12px;
+        }
+
+        .strength-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            color: #64748b;
+            margin-bottom: 7px;
+        }
+
+        #strengthText {
+            font-weight: 700;
+        }
+
+        .strength-track {
+            width: 100%;
+            height: 7px;
+            background: #e2e8f0;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .strength-bar {
+            width: 0%;
+            height: 100%;
+            background: #94a3b8;
+            border-radius: 20px;
+            transition: width 0.3s, background 0.3s;
+        }
+
+        .register-button {
+            width: 100%;
+            padding: 15px;
+            margin-top: 25px;
+            border: none;
+            border-radius: 10px;
+            background: #3157d5;
+            color: white;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .register-button:hover {
+            background: #2445b5;
+            transform: translateY(-2px);
+        }
+
+        .register-footer {
+            text-align: center;
+            margin-top: 23px;
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .register-footer a,
+        .back-home {
+            color: #3157d5;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .register-footer a:hover,
+        .back-home:hover {
+            text-decoration: underline;
+        }
+
+        .back-link {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 14px;
+        }
+
+        @media (max-width: 900px) {
+            .navbar {
+                padding: 0 5%;
+            }
+
+            .menu-toggle {
+                display: block;
+            }
+
+            .navbar-links {
+                display: none;
+                position: absolute;
+                top: 72px;
+                left: 0;
+                width: 100%;
+                background: #172554;
+                padding: 20px 5%;
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 20px;
+                box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+            }
+
+            .navbar-links.show {
+                display: flex;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .page-container {
+                padding: 30px 15px;
+            }
+
+            .register-container {
+                padding: 28px 22px;
+            }
+
+            .register-heading {
+                font-size: 24px;
+            }
+        }
+    </style>
 </head>
+
 <body>
 
-    <h1>Create CampusCare Account</h1>
+    <!-- NAVBAR -->
 
-    <form action="{{ url_for('register') }}" method="POST">
+    <nav class="navbar">
 
-        <label>Full Name:</label>
-        <input type="text" name="name" placeholder="Enter your name" required>
+        <a href="{{ url_for('home') }}" class="navbar-brand">
+            🎒 CampusCare
+        </a>
 
-        <label>Email:</label>
-        <input type="email" name="email" placeholder="Enter your email" required>
+        <button class="menu-toggle"
+                id="menuToggle"
+                type="button"
+                aria-label="Toggle navigation"
+                aria-expanded="false">
+            ☰
+        </button>
 
-        <label>Password:</label>
-        <input type="password" name="password" placeholder="Create a password" required minlength="8">
+        <div class="navbar-links" id="navbarLinks">
 
-        <button type="submit">Register</button>
+            <a href="{{ url_for('home') }}">Home</a>
+            <a href="{{ url_for('view_items') }}">Browse Items</a>
+            <a href="{{ url_for('lost_item') }}">Report Lost</a>
+            <a href="{{ url_for('found_item') }}">Report Found</a>
 
-    </form>
+            {% if session.get('user_id') %}
 
-    <p>Already have an account? <a href="{{ url_for('login') }}">Login</a></p>
+                {% if session.get('user_role') == 'admin' %}
 
-    <a href="{{ url_for('home') }}">Back to Home</a>
+                    <a href="{{ url_for('admin_dashboard') }}">
+                        Admin Dashboard
+                    </a>
+
+                {% else %}
+
+                    <a href="{{ url_for('my_claims') }}">My Claims</a>
+
+                    <a href="{{ url_for('notifications') }}">
+                        Notifications
+                        {% if unread_notification_count > 0 %}
+                            ({{ unread_notification_count }})
+                        {% endif %}
+                    </a>
+
+                {% endif %}
+
+                <a href="{{ url_for('logout') }}">Logout</a>
+
+            {% else %}
+
+                <a href="{{ url_for('login') }}">Login</a>
+
+                <a href="{{ url_for('register') }}"
+                   class="get-started active">
+                    Get Started
+                </a>
+
+            {% endif %}
+
+        </div>
+
+    </nav>
+
+    <!-- REGISTRATION FORM -->
+
+    <main class="page-container">
+
+        <div class="register-container">
+
+            <div class="register-logo">🎒 CampusCare</div>
+
+            <h1 class="register-heading">Create Your Account</h1>
+
+            <p class="register-subtitle">
+                Join your campus community and help reunite lost belongings.
+            </p>
+
+            <!-- FLASH MESSAGES -->
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+
+                {% if messages %}
+
+                    {% for category, message in messages %}
+
+                        <div class="flash-message
+                            {% if category == 'success' %}
+                                flash-success
+                            {% else %}
+                                flash-error
+                            {% endif %}">
+
+                            {{ message }}
+
+                        </div>
+
+                    {% endfor %}
+
+                {% endif %}
+
+            {% endwith %}
+
+            <form action="{{ url_for('register') }}"
+                  method="POST"
+                  class="register-form"
+                  id="registerForm">
+
+                <label for="name">Full Name</label>
+
+                <input
+                    type="text"
+                    id="name"
+                    name="name"
+                    placeholder="Enter your full name"
+                    required
+                >
+
+                <label for="email">Email Address</label>
+
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    placeholder="Enter your email address"
+                    required
+                >
+
+                <label for="password">Create Password</label>
+
+                <div class="password-wrapper">
+
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        placeholder="Minimum 8 characters"
+                        minlength="8"
+                        required
+                    >
+
+                    <button
+                        type="button"
+                        class="password-toggle"
+                        id="passwordToggle"
+                        aria-label="Show password"
+                        aria-pressed="false">
+                        👁️
+                    </button>
+
+                </div>
+
+                <label for="confirm_password">Confirm Password</label>
+
+                <input
+                    type="password"
+                    id="confirm_password"
+                    name="confirm_password"
+                    placeholder="Re-enter your password"
+                    required
+                >
+
+                <small id="passwordMatchMessage"
+                       aria-live="polite">
+                </small>
+
+                <!-- PASSWORD STRENGTH -->
+
+                <div class="password-strength">
+
+                    <div class="strength-header">
+                        <span>Password Strength</span>
+                        <span id="strengthText">Not entered</span>
+                    </div>
+
+                    <div class="strength-track">
+                        <div id="strengthBar" class="strength-bar"></div>
+                    </div>
+
+                </div>
+
+                <button type="submit" class="register-button">
+                    Create Account →
+                </button>
+
+            </form>
+
+            <div class="register-footer">
+                Already have an account?
+                <a href="{{ url_for('login') }}">Login Here</a>
+            </div>
+
+            <div class="back-link">
+                <a href="{{ url_for('home') }}" class="back-home">
+                    ← Back to Home
+                </a>
+            </div>
+
+        </div>
+
+    </main>
+
+    <script>
+
+        // MOBILE NAVBAR
+
+        const menuToggle = document.getElementById("menuToggle");
+        const navbarLinks = document.getElementById("navbarLinks");
+
+        menuToggle.addEventListener("click", function () {
+
+            navbarLinks.classList.toggle("show");
+
+            const isExpanded = navbarLinks.classList.contains("show");
+
+            menuToggle.setAttribute("aria-expanded", isExpanded);
+            menuToggle.textContent = isExpanded ? "✕" : "☰";
+
+        });
+
+
+        // PASSWORD ELEMENTS
+
+        const passwordInput = document.getElementById("password");
+        const passwordToggle = document.getElementById("passwordToggle");
+        const confirmPasswordInput = document.getElementById("confirm_password");
+
+        const strengthText = document.getElementById("strengthText");
+        const strengthBar = document.getElementById("strengthBar");
+
+        const passwordMatchMessage = document.getElementById("passwordMatchMessage");
+
+
+        // PASSWORD SHOW/HIDE
+
+        passwordToggle.addEventListener("click", function () {
+
+            const isPasswordHidden = passwordInput.type === "password";
+
+            passwordInput.type = isPasswordHidden ? "text" : "password";
+
+            passwordToggle.textContent = isPasswordHidden ? "🙈" : "👁️";
+
+            passwordToggle.setAttribute(
+                "aria-label",
+                isPasswordHidden ? "Hide password" : "Show password"
+            );
+
+            passwordToggle.setAttribute(
+                "aria-pressed",
+                isPasswordHidden ? "true" : "false"
+            );
+
+        });
+
+
+        // PASSWORD STRENGTH CHECKER
+
+        passwordInput.addEventListener("input", function () {
+
+            const password = passwordInput.value;
+
+            let completedChecks = 0;
+
+            if (password.length >= 8) completedChecks++;
+            if (/[A-Z]/.test(password)) completedChecks++;
+            if (/[a-z]/.test(password)) completedChecks++;
+            if (/[0-9]/.test(password)) completedChecks++;
+            if (/[^A-Za-z0-9]/.test(password)) completedChecks++;
+
+            const percentage = (completedChecks / 5) * 100;
+
+            strengthBar.style.width = percentage + "%";
+
+            if (password.length === 0) {
+
+                strengthText.textContent = "Not entered";
+                strengthBar.style.background = "#94a3b8";
+
+            } else if (completedChecks <= 2) {
+
+                strengthText.textContent = "Weak";
+                strengthBar.style.background = "#ef4444";
+
+            } else if (completedChecks <= 4) {
+
+                strengthText.textContent = "Medium";
+                strengthBar.style.background = "#f59e0b";
+
+            } else {
+
+                strengthText.textContent = "Strong";
+                strengthBar.style.background = "#16a34a";
+
+            }
+
+            checkPasswordMatch();
+
+        });
+
+
+        // CONFIRM PASSWORD CHECK
+
+        function checkPasswordMatch() {
+
+            const password = passwordInput.value;
+            const confirmPassword = confirmPasswordInput.value;
+
+            if (confirmPassword === "") {
+
+                confirmPasswordInput.setCustomValidity("");
+
+                passwordMatchMessage.textContent = "";
+                passwordMatchMessage.style.display = "none";
+
+            } else if (password === confirmPassword) {
+
+                confirmPasswordInput.setCustomValidity("");
+
+                passwordMatchMessage.textContent = "✓ Passwords match.";
+                passwordMatchMessage.style.color = "#16a34a";
+                passwordMatchMessage.style.display = "block";
+
+            } else {
+
+                confirmPasswordInput.setCustomValidity(
+                    "Passwords do not match."
+                );
+
+                passwordMatchMessage.textContent = "✗ Passwords do not match.";
+                passwordMatchMessage.style.color = "#dc2626";
+                passwordMatchMessage.style.display = "block";
+
+            }
+
+        }
+
+        confirmPasswordInput.addEventListener("input", checkPasswordMatch);
+
+        passwordInput.addEventListener("input", checkPasswordMatch);
+
+
+        // FORM SUBMISSION CHECK
+
+        document.getElementById("registerForm").addEventListener("submit", function (event) {
+
+            checkPasswordMatch();
+
+            if (
+                passwordInput.value !== confirmPasswordInput.value ||
+                passwordInput.value === ""
+            ) {
+
+                event.preventDefault();
+
+                confirmPasswordInput.reportValidity();
+
+            }
+
+        });
+
+    </script>
 
 </body>
 </html>
